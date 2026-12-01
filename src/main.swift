@@ -204,7 +204,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
     }
 
     @objc func stationChosen(_ sender: NSMenuItem) {
-        if sender.tag == current { return togglePause() }
+        if sender.tag == current { return resume() }
         play(station: sender.tag)
     }
 
@@ -215,7 +215,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
     }
 
     @objc func playSpotify() {
-        if spotifyActive { return togglePause() }
+        if spotifyActive { return resume() }
         adoptSpotify()
         spotify("set sound volume to \(spotifyVolume)\nplay\nreturn album of current track & linefeed & artist of current track & \" – \" & name of current track & linefeed & id of current track") { [weak self] result in
             guard let self else { return }
@@ -230,6 +230,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
             self.refreshIndicators()
         }
         refreshIndicators()
+    }
+
+    private func resume() {
+        if paused { togglePause() }
     }
 
     // A live stream resumes from now, not from where it was paused.

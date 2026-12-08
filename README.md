@@ -6,6 +6,8 @@ stream itself, without keeping a station's website open in a browser.
 
 ## Install
 
+Open Terminal (⌘Space, type "Terminal", Return), paste this line and press Return:
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/eggplantdev/radio-bar/main/install.sh | bash
 ```

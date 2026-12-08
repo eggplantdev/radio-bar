@@ -225,8 +225,8 @@ final class MenuRowView: HoverRowView {
     private weak var item: NSMenuItem?
     // A plain menu item closes the menu when clicked; a source row stays open, so a pause or a switch shows in place.
     private let keepsMenuOpen: Bool
-    // Where macOS 26 puts a native row's check, its text and its trailing key equivalent or arrow.
-    private let checkX: CGFloat = 13, textX: CGFloat = 31, trailingInset: CGFloat = 14, minHeight: CGFloat = 24
+    // The check sits on the trailing edge, so no row carries an empty check column on the left.
+    private let inset: CGFloat = 14, minHeight: CGFloat = 24
 
     init(_ item: NSMenuItem, keepsMenuOpen: Bool = false) {
         self.item = item
@@ -257,6 +257,12 @@ final class MenuRowView: HoverRowView {
         return NSAttributedString(string: modifiers.joined() + item.keyEquivalent.uppercased(), attributes: [.font: menuFont, .foregroundColor: NSColor.secondaryLabelColor])
     }
 
+    private var check: NSImage? {
+        guard let symbol = NSImage(systemSymbolName: "checkmark", accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: NSFont.systemFontSize, weight: .semibold)) else { return nil }
+        return tinted(symbol, .labelColor)
+    }
+
     private var arrow: NSImage? {
         guard item?.submenu != nil, let symbol = NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(pointSize: 11, weight: .semibold)) else { return nil }
@@ -266,8 +272,10 @@ final class MenuRowView: HoverRowView {
     // Returns the width the row needs; the menu stretches it to its own width afterwards.
     func fit() -> CGFloat {
         let size = titleSize
-        let trailing = (keyEquivalent?.size().width ?? arrow?.size.width).map { $0 + 24 } ?? 0
-        let width = ceil(textX + size.width + trailing + 30)
+        // A source row keeps room for the check even while unchecked, so switching sources never resizes the menu.
+        let checkWidth = keepsMenuOpen || item?.state == .on ? check?.size.width : nil
+        let trailing = (keyEquivalent?.size().width ?? arrow?.size.width ?? checkWidth).map { $0 + 24 } ?? 0
+        let width = ceil(inset + size.width + trailing + inset)
         setFrameSize(NSSize(width: width, height: max(ceil(size.height) + 12, minHeight)))
         return width
     }
@@ -291,16 +299,15 @@ final class MenuRowView: HoverRowView {
         }
         let textHeight = ceil(titleSize.height)
         let textY = max((bounds.height - textHeight) / 2, 0)
-        text.draw(with: NSRect(x: textX, y: textY, width: bounds.width - textX - trailingInset, height: textHeight), options: .usesLineFragmentOrigin)
+        text.draw(with: NSRect(x: inset, y: textY, width: bounds.width - inset * 2, height: textHeight), options: .usesLineFragmentOrigin)
         let lineHeight = min(textHeight, menuLineHeight)
         if let key = keyEquivalent {
             let size = key.size()
-            key.draw(at: NSPoint(x: bounds.maxX - trailingInset - size.width, y: textY + (lineHeight - size.height) / 2))
+            key.draw(at: NSPoint(x: bounds.maxX - inset - size.width, y: textY + (lineHeight - size.height) / 2))
         } else if let arrow {
-            arrow.draw(in: NSRect(x: bounds.maxX - trailingInset - arrow.size.width, y: (bounds.height - arrow.size.height) / 2, width: arrow.size.width, height: arrow.size.height))
+            arrow.draw(in: NSRect(x: bounds.maxX - inset - arrow.size.width, y: (bounds.height - arrow.size.height) / 2, width: arrow.size.width, height: arrow.size.height))
+        } else if item.state == .on, let check {
+            check.draw(in: NSRect(x: bounds.maxX - inset - check.size.width, y: textY + (lineHeight - check.size.height) / 2, width: check.size.width, height: check.size.height))
         }
-        guard item.state == .on, let check = NSImage(systemSymbolName: "checkmark", accessibilityDescription: nil)?
-            .withSymbolConfiguration(.init(pointSize: NSFont.systemFontSize, weight: .semibold)) else { return }
-        tinted(check, .labelColor).draw(in: NSRect(x: checkX, y: textY + (lineHeight - check.size.height) / 2, width: check.size.width, height: check.size.height))
     }
 }

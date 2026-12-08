@@ -118,8 +118,8 @@ extension AppDelegate {
         muteButton.focusRingType = .none
         // A menu's window never becomes key, so an untinted button draws its symbol in the inactive grey.
         muteButton.contentTintColor = .labelColor
-        // x 31 and 56 are where macOS 26 puts the rows' logos and their text.
-        muteButton.frame = NSRect(x: 31, y: 8, width: 18, height: 24)
+        // x 14 and 39 line up with the rows' logos and their text.
+        muteButton.frame = NSRect(x: 14, y: 8, width: 18, height: 24)
 
         slider = RowSlider()
         slider.minValue = 0
@@ -128,7 +128,7 @@ extension AppDelegate {
         slider.target = self
         slider.action = #selector(sliderMoved(_:))
         slider.isContinuous = true
-        slider.frame = NSRect(x: 56, y: 0, width: 142, height: 40)
+        slider.frame = NSRect(x: 39, y: 0, width: 159, height: 40)
         slider.autoresizingMask = .width
 
         levelLabel = NSTextField(labelWithString: "")

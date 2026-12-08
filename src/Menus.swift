@@ -26,7 +26,7 @@ extension AppDelegate {
             if statusItem.button?.title != title { statusItem.button?.title = title }
         }
         let nowPlaying = sourceName.map { ([$0] + details).joined(separator: "\n") }
-        let toolTip = "\(nowPlaying ?? "Radio wyłączone")\n⌃⌥M wycisz · ⌃⌥↑ / ⌃⌥↓ głośność · ⌃⌥L otwórz w Spotify"
+        let toolTip = "\(nowPlaying ?? "Radio wyłączone")\n⌃⌥M wycisz · ⌃⌥↑ / ⌃⌥↓ głośność"
         if statusItem.button?.toolTip != toolTip { statusItem.button?.toolTip = toolTip }
 
         slider?.doubleValue = volume * 100
@@ -148,9 +148,7 @@ extension AppDelegate {
         openSourceItem = symbolItem("Otwórz stronę stacji", "globe", #selector(openSource))
         menu.addItem(openSourceItem)
         if spotifyURL != nil {
-            let find = symbolItem("Otwórz w Spotify", "arrow.up.forward.app", #selector(findInSpotify), "l")
-            find.keyEquivalentModifierMask = [.control, .option]
-            menu.addItem(find)
+            menu.addItem(symbolItem("Otwórz w Spotify", "arrow.up.forward.app", #selector(findInSpotify)))
         }
         menu.addItem(settingsItem())
         withSymbol(menu.addItem(withTitle: "Zakończ", action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""), "power")
@@ -242,8 +240,8 @@ extension AppDelegate {
         return item
     }
 
-    private func symbolItem(_ title: String, _ symbol: String, _ action: Selector, _ key: String = "") -> NSMenuItem {
-        withSymbol(item(title, action, key), symbol)
+    private func symbolItem(_ title: String, _ symbol: String, _ action: Selector) -> NSMenuItem {
+        withSymbol(item(title, action), symbol)
     }
 
     @discardableResult

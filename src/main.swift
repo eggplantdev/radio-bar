@@ -23,7 +23,6 @@ private let hotKeys: [(id: UInt32, key: Int, action: Selector)] = [
     (1, kVK_ANSI_M, #selector(AppDelegate.toggleMute)),
     (2, kVK_UpArrow, #selector(AppDelegate.volumeUp)),
     (3, kVK_DownArrow, #selector(AppDelegate.volumeDown)),
-    (4, kVK_ANSI_L, #selector(AppDelegate.findInSpotify)),
 ]
 
 let iconSide: CGFloat = 18

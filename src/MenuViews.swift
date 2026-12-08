@@ -238,6 +238,10 @@ final class MenuRowView: HoverRowView {
 
     override var isFlipped: Bool { true }
 
+    // Without vibrancy, grey text fades out where an older macOS menu lets a light window show through.
+    // Source rows opt out: their logos would be blended away with it.
+    override var allowsVibrancy: Bool { !keepsMenuOpen }
+
     private var title: NSAttributedString {
         item?.attributedTitle ?? NSAttributedString(string: item?.title ?? "", attributes: [.font: menuFont])
     }
